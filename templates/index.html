@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherRelay — Zero-Knowledge E2EE Chat</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="crypto-warning" class="banner-error hidden" role="alert">
+    Web Crypto API requires HTTPS or localhost. Open this app on <code>https://</code> or <code>http://localhost</code>.
+  </div>
+
+  <!-- Join / Create Screen -->
+  <main id="lobby-screen" class="lobby-container">
+    <section class="lobby-card">
+      <header class="lobby-header">
+        <div class="brand-mark" aria-hidden="true">🔐</div>
+        <div>
+          <h1>CipherRelay</h1>
+          <p class="subtitle">ECDH P-256 · AES-256-CBC · HMAC-SHA256</p>
+        </div>
+      </header>
+
+      <div class="form-group">
+        <label for="display-name">Display Name</label>
+        <input
+          id="display-name"
+          type="text"
+          maxlength="32"
+          autocomplete="off"
+          placeholder="Alice or Bob"
+        />
+      </div>
+
+      <div id="lobby-error" class="inline-error hidden" role="alert"></div>
+
+      <div class="lobby-actions">
+        <button id="create-room-btn" class="btn btn-primary" type="button">
+          Create Room
+        </button>
+
+        <div class="divider"><span>or join existing</span></div>
+
+        <div class="join-row">
+          <input
+            id="room-code-input"
+            type="text"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="Room Code"
+            class="code-input"
+          />
+          <button id="join-room-btn" class="btn btn-secondary" type="button">
+            Join Room
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chat Screen -->
+  <div id="chat-screen" class="chat-layout hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="copy-room-btn" class="room-pill" type="button" title="Copy join link">
+          <span class="room-code-text" id="topbar-room-code">------</span>
+          <span class="copy-tag" id="copy-room-feedback">Copy Link</span>
+        </button>
+
+        <div id="status-pill" class="status-pill waiting">
+          <span class="status-dot"></span>
+          <span id="status-text">Waiting for peer...</span>
+        </div>
+
+        <div id="fingerprint-pill" class="fingerprint-pill hidden" title="Shared Secret SHA-256 Fingerprint">
+          <span>Key</span>
+          <strong id="fingerprint-value">--------</strong>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="rekey-btn" class="btn btn-ghost" type="button" disabled>
+          ↻ Re-Key (New DH)
+        </button>
+        <button id="server-view-btn" class="btn btn-ghost" type="button">
+          👁 Server View
+        </button>
+      </div>
+    </header>
+
+    <main id="message-feed" class="message-feed">
+      <div id="waiting-card" class="waiting-card">
+        <div class="waiting-code" id="waiting-room-code">------</div>
+        <button id="waiting-copy-btn" class="btn btn-primary btn-sm" type="button">
+          Copy Join Link
+        </button>
+      </div>
+    </main>
+
+    <form id="composer-form" class="composer" autocomplete="off">
+      <input
+        id="message-input"
+        type="text"
+        placeholder="Waiting for peer key exchange..."
+        disabled
+      />
+      <button id="send-btn" class="btn btn-primary" type="submit" disabled>
+        Send
+      </button>
+    </form>
+  </div>
+
+  <!-- Server View Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="server-drawer" class="server-drawer hidden" aria-label="Server View">
+    <header class="drawer-header">
+      <div>
+        <h2>👁 Server View</h2>
+        <span class="drawer-sub">Zero-Knowledge Relay State</span>
+      </div>
+      <button id="close-drawer-btn" class="btn-icon" type="button" aria-label="Close Server View">
+        ✕
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Public Keys (ECDH P-256)</h3>
+        </div>
+        <div id="server-keys-list" class="keys-list"></div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-head">
+          <h3>Stored Packets (<span id="packet-count">0</span>)</h3>
+          <button id="tamper-btn" class="btn btn-danger btn-sm" type="button" disabled>
+            Tamper Latest Packet (1 Byte)
+          </button>
+        </div>
+        <div id="tamper-feedback" class="tamper-feedback hidden"></div>
+        <div id="server-packets-list" class="packets-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
