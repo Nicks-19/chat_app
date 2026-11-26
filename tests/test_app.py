@@ -25,7 +25,7 @@ class TestRelayAPI(unittest.TestCase):
     def test_index_serves_html(self):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
-        self.assertIn(b"CipherRelay", resp.data)
+        self.assertIn(b"VeilChat", resp.data)
         self.assertIn(b"Server View", resp.data)
 
     def test_create_room_returns_6_char_code(self):
